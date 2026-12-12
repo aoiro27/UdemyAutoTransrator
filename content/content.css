@@ -1,0 +1,289 @@
+#uat-root {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  --uat-paper: #f3ecdf;
+  --uat-ink: #211c16;
+  --uat-muted: #6f675d;
+  --uat-line: #ddcfc0;
+  --uat-stamp: #9f2d22;
+  --uat-stamp-deep: #7a2119;
+  --uat-font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+}
+
+#uat-launcher {
+  all: unset;
+  position: fixed;
+  z-index: 2147483646;
+  right: 18px;
+  bottom: 18px;
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--uat-stamp);
+  color: #fffaf6;
+  font-family: var(--uat-font);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  line-height: 52px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(80, 24, 16, 0.28);
+}
+
+#uat-launcher:hover {
+  background: var(--uat-stamp-deep);
+}
+
+#uat-launcher:focus-visible {
+  outline: 2px solid #211c16;
+  outline-offset: 3px;
+}
+
+#uat-panel {
+  position: fixed;
+  z-index: 2147483646;
+  top: 16px;
+  right: 16px;
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 14px;
+  overflow: auto;
+  background: var(--uat-paper);
+  color: var(--uat-ink);
+  border: 1px solid #c9b8a4;
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(48, 32, 18, 0.22);
+  font-family: var(--uat-font);
+}
+
+#uat-panel[hidden] {
+  display: none;
+}
+
+#uat-panel * {
+  box-sizing: border-box;
+}
+
+.uat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.uat-kicker {
+  margin: 0;
+  color: var(--uat-stamp);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+#uat-panel h2 {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+#uat-panel button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+#uat-panel .uat-head button {
+  padding: 6px 10px;
+  color: var(--uat-muted);
+  font-size: 12px;
+  border-radius: 999px;
+}
+
+#uat-panel .uat-head button:hover {
+  background: rgba(33, 28, 22, 0.06);
+  color: var(--uat-ink);
+}
+
+.uat-lecture {
+  margin: 0;
+  color: var(--uat-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#uat-json {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  max-height: 42vh;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--uat-line);
+  border-radius: 12px;
+  background: #fffaf3;
+  color: var(--uat-ink);
+  font-family: "SFMono-Regular", "Hiragino Sans", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre;
+  resize: vertical;
+}
+
+#uat-json:focus {
+  border-color: var(--uat-stamp);
+  outline: none;
+}
+
+.uat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#uat-panel .uat-actions button {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #efe4d4;
+  color: var(--uat-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#uat-panel .uat-actions button.is-primary {
+  background: var(--uat-stamp);
+  color: #fffaf6;
+}
+
+#uat-panel .uat-actions button.is-primary:hover {
+  background: var(--uat-stamp-deep);
+}
+
+#uat-panel .uat-actions button.is-quiet {
+  background: transparent;
+  color: var(--uat-stamp);
+}
+
+.uat-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.uat-check input {
+  accent-color: var(--uat-stamp);
+}
+
+.uat-status,
+.uat-live,
+.uat-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#uat-root[hidden] {
+  display: none;
+}
+
+.uat-status {
+  color: #315c3a;
+  font-weight: 700;
+}
+
+.uat-status.is-error {
+  color: var(--uat-stamp);
+}
+
+.uat-live {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 250, 243, 0.8);
+  color: var(--uat-ink);
+}
+
+.uat-note {
+  color: var(--uat-muted);
+}
+
+#uat-overlay {
+  position: absolute;
+  left: 50%;
+  bottom: max(72px, 12%);
+  z-index: 100;
+  width: min(920px, 92%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+}
+
+#uat-overlay.is-fixed {
+  position: fixed;
+  z-index: 2147483645;
+  bottom: 14vh;
+}
+
+#uat-overlay[hidden] {
+  display: none;
+}
+
+.uat-overlay-text {
+  display: inline-block;
+  margin: 0;
+  padding: 8px 14px 9px;
+  border-radius: 8px;
+  background: rgba(12, 10, 8, 0.82);
+  color: #fff;
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.uat-overlay-text.is-long {
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.uat-overlay-text.is-hint {
+  background: rgba(12, 10, 8, 0.62);
+  color: #f3ecdf;
+  font-size: 0.72em;
+  font-weight: 500;
+}
+
+[data-purpose="transcript-cue"] .uat-ja,
+[data-purpose="transcript-cue-active"] .uat-ja {
+  display: block;
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(159, 45, 34, 0.28);
+  color: #7a2119;
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.65;
+  white-space: normal;
+  pointer-events: none;
+}
+
+[data-purpose="transcript-cue-active"] .uat-ja {
+  background: #fff4d8;
+  border-radius: 6px;
+  padding: 4px 6px;
+}

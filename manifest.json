@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Udemy 日本語訳",
+  "version": "1.0.0",
+  "description": "講義ごとに登録した対訳を、再生中のトランスクリプトに合わせて表示します。",
+  "permissions": ["storage"],
+  "host_permissions": ["https://*.udemy.com/*"],
+  "action": {
+    "default_title": "Udemy 日本語訳",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.udemy.com/course/*",
+        "https://udemy.com/course/*"
+      ],
+      "js": ["content/content.js"],
+      "css": ["content/content.css"],
+      "run_at": "document_idle",
+      "type": "module"
+    }
+  ]
+}
