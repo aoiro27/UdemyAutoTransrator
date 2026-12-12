@@ -241,6 +241,37 @@
   display: none;
 }
 
+#uat-below {
+  box-sizing: border-box;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 12px 20px 14px;
+  background: #1c1915;
+  color: #f6f1e7;
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+  font-weight: 700;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  text-align: center !important;
+}
+
+#uat-below[hidden] {
+  display: none !important;
+}
+
+#uat-below p {
+  display: block !important;
+  width: 100%;
+  margin: 0 auto !important;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: center !important;
+}
+
 .uat-overlay-text {
   display: inline-block;
   margin: 0;

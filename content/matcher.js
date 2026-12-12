@@ -1,3 +1,6 @@
+(() => {
+if (globalThis.UdemyJaMatcher) return;
+
 const MAX_CUE_GROUP = 3;
 const MAX_ITEM_GROUP = 6;
 const MIN_MATCH = 0.74;
@@ -11,7 +14,7 @@ function ensureScratch(id) {
   scratchCounts = new Uint16Array(Math.max(id + 1024, scratchCounts.length * 2));
 }
 
-export function normalize(text) {
+function normalize(text) {
   return String(text ?? "")
     .normalize("NFKC")
     .toLowerCase()
@@ -110,7 +113,7 @@ function internTokens(dict, text) {
  * 再生順のトランスクリプト行を、登録した対訳へ単調に対応付ける。
  * 行の区切りがずれているときは、連続する数行・数文をまとめて比べる。
  */
-export function alignCues(cues, items) {
+function alignCues(cues, items) {
   const zipped = zipAlignment(cues, items);
   if (zipped) return zipped;
 
@@ -242,3 +245,6 @@ export function alignCues(cues, items) {
 
   return assignment;
 }
+
+globalThis.UdemyJaMatcher = { alignCues, normalize };
+})();

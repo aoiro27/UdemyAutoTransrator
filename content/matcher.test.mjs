@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { alignCues, normalize } from "./matcher.js";
+import "./matcher.js";
+
+const { alignCues, normalize } = globalThis.UdemyJaMatcher;
 
 const sample = [
   { original: "Welkom, iedereen.", ja: "皆さん、ようこそ。" },

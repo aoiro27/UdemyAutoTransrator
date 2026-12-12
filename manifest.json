@@ -1,10 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Udemy 日本語訳",
-  "version": "1.0.0",
+  "version": "1.0.4",
   "description": "講義ごとに登録した対訳を、再生中のトランスクリプトに合わせて表示します。",
-  "permissions": ["storage"],
-  "host_permissions": ["https://*.udemy.com/*"],
+  "permissions": ["storage", "scripting", "activeTab"],
+  "host_permissions": [
+    "https://*.udemy.com/*",
+    "https://udemy.com/*"
+  ],
   "action": {
     "default_title": "Udemy 日本語訳",
     "default_popup": "popup/popup.html",
@@ -22,13 +25,12 @@
   "content_scripts": [
     {
       "matches": [
-        "https://*.udemy.com/course/*",
-        "https://udemy.com/course/*"
+        "https://*.udemy.com/*",
+        "https://udemy.com/*"
       ],
-      "js": ["content/content.js"],
+      "js": ["content/model.js", "content/matcher.js", "content/content.js"],
       "css": ["content/content.css"],
-      "run_at": "document_idle",
-      "type": "module"
+      "run_at": "document_idle"
     }
   ]
 }

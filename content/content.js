@@ -1,11 +1,15 @@
-import { alignCues } from "./matcher.js";
-import {
+(() => {
+if (globalThis.__udemyJaStarted) return;
+globalThis.__udemyJaStarted = true;
+
+const { alignCues } = globalThis.UdemyJaMatcher;
+const {
   DEFAULT_SETTINGS,
   SETTINGS_KEY,
   lectureIdFromUrl,
   lectureStorageKey,
   parseTranslationSet,
-} from "../shared/model.js";
+} = globalThis.UdemyJaModel;
 
 const CUE_SELECTOR = '[data-purpose="transcript-cue"], [data-purpose="transcript-cue-active"]';
 const ACTIVE_SELECTOR = '[data-purpose="transcript-cue-active"]';
@@ -16,6 +20,7 @@ let settings = { ...DEFAULT_SETTINGS };
 let cueKey = "";
 let alignment = [];
 let overlayEl = null;
+let belowEl = null;
 let loadToken = 0;
 let seenTranscript = false;
 let savedText = "";
@@ -142,6 +147,66 @@ function hideOverlay() {
   if (overlayEl) overlayEl.hidden = true;
 }
 
+function playerElement() {
+  const marked = document.querySelector("[data-purpose='video-player']");
+  if (marked) return marked;
+  const video = document.querySelector("video");
+  if (!video) return null;
+  const videoRect = video.getBoundingClientRect();
+  let node = video;
+  while (node.parentElement && node.parentElement !== document.body) {
+    const parent = node.parentElement;
+    const rect = parent.getBoundingClientRect();
+    if (videoRect.height > 0 && (rect.height > videoRect.height * 1.4 || rect.width > videoRect.width * 1.15)) {
+      return node;
+    }
+    node = parent;
+  }
+  return video.parentElement;
+}
+
+function anchorBelow(start) {
+  let node = start;
+  while (node?.parentElement && getComputedStyle(node).position === "absolute") {
+    node = node.parentElement;
+  }
+  return node;
+}
+
+function ensureBelow() {
+  if (belowEl) return belowEl;
+  belowEl = document.createElement("div");
+  belowEl.id = "uat-below";
+  belowEl.hidden = true;
+  const text = document.createElement("p");
+  belowEl.append(text);
+  return belowEl;
+}
+
+function showBelow(text) {
+  const anchor = anchorBelow(playerElement());
+  if (!anchor?.parentElement) {
+    hideBelow();
+    return;
+  }
+  const bar = ensureBelow();
+  if (bar.previousElementSibling !== anchor) anchor.insertAdjacentElement("afterend", bar);
+  const node = bar.querySelector("p");
+  if (node.textContent !== text) node.textContent = text;
+  bar.style.setProperty("text-align", "center", "important");
+  bar.style.setProperty("justify-content", "center", "important");
+  node.style.setProperty("text-align", "center", "important");
+  node.style.setProperty("margin-left", "auto", "important");
+  node.style.setProperty("margin-right", "auto", "important");
+  const width = anchor.getBoundingClientRect().width || 800;
+  bar.style.fontSize = `${Math.round(Math.max(15, Math.min(22, width / 42)))}px`;
+  bar.hidden = false;
+}
+
+function hideBelow() {
+  if (belowEl) belowEl.hidden = true;
+}
+
 function syncTranscript(cues) {
   const texts = cues.map(cueText);
   const key = `${lectureId}:${items.length}:${translatedCount()}:${texts.join("\u0001")}:${settings.transcript}`;
@@ -172,10 +237,12 @@ function tick() {
       items = [];
       clearAnnotations();
       hideOverlay();
+      hideBelow();
       void loadLecture();
     }
     if (!lectureId) {
       hideOverlay();
+      hideBelow();
       document.getElementById("uat-root")?.setAttribute("hidden", "");
       return;
     }
@@ -184,6 +251,7 @@ function tick() {
     if (!items.length) {
       clearAnnotations();
       hideOverlay();
+      hideBelow();
       setLive("この講義の対訳JSONを登録すると、再生中の行に日本語を表示します。");
       return;
     }
@@ -192,6 +260,7 @@ function tick() {
     if (!cues.length) {
       clearAnnotations();
       cueKey = "";
+      hideBelow();
       if (settings.overlay && !seenTranscript) {
         showOverlay("トランスクリプトを開くと、再生中の行に日本語訳を表示します。", true);
       } else {
@@ -206,12 +275,15 @@ function tick() {
     const active = findActive(cues);
     if (!active) {
       hideOverlay();
+      hideBelow();
       setLive("再生が始まると、今の行の訳を表示します。");
       return;
     }
 
     const index = cues.indexOf(active);
     const ja = index >= 0 ? alignment[index]?.ja || "" : "";
+    if (ja) showBelow(ja);
+    else hideBelow();
     if (settings.overlay && ja) showOverlay(ja);
     else hideOverlay();
     setLive(ja ? `表示中: ${ja}` : `対応なし: ${cueText(active).slice(0, 90)}`);
@@ -264,8 +336,12 @@ async function saveSettings(partial) {
 function openPanel() {
   ensureChrome();
   const panel = document.getElementById("uat-panel");
+  const launcher = document.getElementById("uat-launcher");
+  if (!panel || !launcher) {
+    throw new Error("登録パネルをページに追加できませんでした。");
+  }
   panel.hidden = false;
-  document.getElementById("uat-launcher").setAttribute("aria-expanded", "true");
+  launcher.setAttribute("aria-expanded", "true");
   syncControls();
 }
 
@@ -345,37 +421,60 @@ async function deleteLecture() {
   setStatus("この講義の訳を削除しました。");
 }
 
+function h(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "hidden") node.hidden = Boolean(value);
+    else if (value != null) node.setAttribute(key, String(value));
+  }
+  for (const child of children) {
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
 function ensureChrome() {
   if (document.getElementById("uat-root")) return;
+  if (!document.body) return;
 
-  const root = document.createElement("div");
-  root.id = "uat-root";
-  root.innerHTML = `
-    <button id="uat-launcher" type="button" aria-expanded="false" aria-controls="uat-panel">訳</button>
-    <section id="uat-panel" hidden aria-label="日本語訳の登録">
-      <header class="uat-head">
-        <div>
-          <p class="uat-kicker">講義の対訳</p>
-          <h2>日本語訳</h2>
-        </div>
-        <button type="button" data-action="close" aria-label="閉じる">閉じる</button>
-      </header>
-      <p id="uat-lecture" class="uat-lecture"></p>
-      <textarea id="uat-json" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='[\n  { "original": "再生される文", "ja": "日本語訳" }\n]'></textarea>
-      <div class="uat-actions">
-        <button type="button" data-action="save" class="is-primary">登録する</button>
-        <button type="button" data-action="template">ひな形を取り込む</button>
-        <button type="button" data-action="file">JSONを開く</button>
-        <button type="button" data-action="delete" class="is-quiet">削除</button>
-      </div>
-      <input id="uat-file" type="file" accept="application/json,.json,.txt" hidden>
-      <label class="uat-check"><input id="uat-overlay-toggle" type="checkbox"> 動画の上に表示</label>
-      <label class="uat-check"><input id="uat-transcript-toggle" type="checkbox"> トランスクリプトの行の下に表示</label>
-      <p id="uat-status" class="uat-status"></p>
-      <p id="uat-live" class="uat-live"></p>
-      <p class="uat-note">original がトランスクリプトの行と同じ順・同じ区切りだと、そのまま対応します。区切りが違っても、近い行をまとめて探します。訳はブラウザの中だけに保存します。</p>
-    </section>
-  `;
+  const root = h("div", { id: "uat-root" },
+    h("button", { id: "uat-launcher", type: "button", "aria-expanded": "false", "aria-controls": "uat-panel" }, "訳"),
+    h("section", { id: "uat-panel", hidden: true, "aria-label": "日本語訳の登録" },
+      h("header", { class: "uat-head" },
+        h("div", {},
+          h("p", { class: "uat-kicker" }, "講義の対訳"),
+          h("h2", {}, "日本語訳"),
+        ),
+        h("button", { type: "button", "data-action": "close", "aria-label": "閉じる" }, "閉じる"),
+      ),
+      h("p", { id: "uat-lecture", class: "uat-lecture" }),
+      h("textarea", {
+        id: "uat-json",
+        spellcheck: "false",
+        autocomplete: "off",
+        autocapitalize: "off",
+        placeholder: '[\n  { "original": "再生される文", "ja": "日本語訳" }\n]',
+      }),
+      h("div", { class: "uat-actions" },
+        h("button", { type: "button", "data-action": "save", class: "is-primary" }, "登録する"),
+        h("button", { type: "button", "data-action": "template" }, "ひな形を取り込む"),
+        h("button", { type: "button", "data-action": "file" }, "JSONを開く"),
+        h("button", { type: "button", "data-action": "delete", class: "is-quiet" }, "削除"),
+      ),
+      h("input", { id: "uat-file", type: "file", accept: "application/json,.json,.txt", hidden: true }),
+      h("label", { class: "uat-check" },
+        h("input", { id: "uat-overlay-toggle", type: "checkbox" }),
+        " 動画の上に表示",
+      ),
+      h("label", { class: "uat-check" },
+        h("input", { id: "uat-transcript-toggle", type: "checkbox" }),
+        " トランスクリプトの行の下に表示",
+      ),
+      h("p", { id: "uat-status", class: "uat-status" }),
+      h("p", { id: "uat-live", class: "uat-live" }),
+      h("p", { class: "uat-note" }, "original がトランスクリプトの行と同じ順・同じ区切りだと、そのまま対応します。区切りが違っても、近い行をまとめて探します。訳はブラウザの中だけに保存します。"),
+    ),
+  );
   document.body.append(root);
 
   root.querySelector("#uat-launcher").addEventListener("click", () => {
@@ -420,47 +519,53 @@ function ensureChrome() {
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === "open-panel") {
-    const id = lectureIdFromUrl(location.href);
-    if (!id) {
-      sendResponse({ ok: false });
-      return;
+    try {
+      if (message?.type === "open-panel") {
+        const id = lectureIdFromUrl(location.href);
+        if (!id) {
+          sendResponse({ ok: false, error: "講義の再生ページではありません。" });
+          return;
+        }
+        if (id !== lectureId) {
+          lectureId = id;
+          cueKey = "";
+          seenTranscript = false;
+          draftDirty = false;
+          alignment = [];
+          items = [];
+          clearAnnotations();
+          hideOverlay();
+          hideBelow();
+        }
+        openPanel();
+        void loadLecture();
+        sendResponse({ ok: true });
+        return;
+      }
+      if (message?.type === "status") {
+        sendResponse({
+          lectureId: lectureIdFromUrl(location.href),
+          count: items.length,
+          translated: translatedCount(),
+        });
+      }
+    } catch (error) {
+      sendResponse({ ok: false, error: error instanceof Error ? error.message : String(error) });
     }
-    if (id !== lectureId) {
-      lectureId = id;
+  });
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !lectureId) return;
+    if (changes[lectureStorageKey(lectureId)] || changes[SETTINGS_KEY]) {
       cueKey = "";
-      seenTranscript = false;
-      draftDirty = false;
-      alignment = [];
-      items = [];
-      clearAnnotations();
-      hideOverlay();
+      void loadLecture();
     }
-    openPanel();
-    void loadLecture();
-    sendResponse({ ok: true });
-    return;
-  }
-  if (message?.type === "status") {
-    sendResponse({
-      lectureId: lectureIdFromUrl(location.href),
-      count: items.length,
-      translated: translatedCount(),
-    });
-  }
-});
+  });
 
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local" || !lectureId) return;
-  if (changes[lectureStorageKey(lectureId)] || changes[SETTINGS_KEY]) {
-    cueKey = "";
-    void loadLecture();
-  }
-});
-
-document.addEventListener("fullscreenchange", () => {
-  if (overlayEl && !overlayEl.hidden) placeOverlay();
-});
+  document.addEventListener("fullscreenchange", () => {
+    if (overlayEl && !overlayEl.hidden) placeOverlay();
+  });
 
 tick();
 setInterval(tick, 250);
+})();

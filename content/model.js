@@ -1,11 +1,14 @@
-export const SETTINGS_KEY = "uatSettings";
+(() => {
+if (globalThis.UdemyJaModel) return;
 
-export const DEFAULT_SETTINGS = {
+const SETTINGS_KEY = "uatSettings";
+
+const DEFAULT_SETTINGS = {
   overlay: true,
   transcript: true,
 };
 
-export function lectureIdFromUrl(url) {
+function lectureIdFromUrl(url) {
   try {
     const { pathname } = new URL(url);
     const match = pathname.match(/\/learn\/lecture\/(\d+)/);
@@ -15,11 +18,11 @@ export function lectureIdFromUrl(url) {
   }
 }
 
-export function lectureStorageKey(lectureId) {
+function lectureStorageKey(lectureId) {
   return `lecture:${lectureId}`;
 }
 
-export function parseTranslationSet(input) {
+function parseTranslationSet(input) {
   let data = input;
   if (typeof input === "string") {
     const trimmed = input.trim();
@@ -53,3 +56,12 @@ export function parseTranslationSet(input) {
     return { original, ja };
   });
 }
+
+globalThis.UdemyJaModel = {
+  SETTINGS_KEY,
+  DEFAULT_SETTINGS,
+  lectureIdFromUrl,
+  lectureStorageKey,
+  parseTranslationSet,
+};
+})();
