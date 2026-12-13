@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Udemy 日本語訳",
-  "version": "1.0.4",
+  "version": "1.0.6",
   "description": "講義ごとに登録した対訳を、再生中のトランスクリプトに合わせて表示します。",
   "permissions": ["storage", "scripting", "activeTab"],
   "host_permissions": [

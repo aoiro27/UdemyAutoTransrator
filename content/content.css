@@ -298,12 +298,33 @@
   font-weight: 500;
 }
 
+[data-purpose="transcript-cue"]:has(.uat-ja),
+[data-purpose="transcript-cue-active"]:has(.uat-ja) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 4px;
+  box-sizing: border-box;
+  margin: 0 0 8px !important;
+  padding: 8px 10px 10px !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(159, 45, 34, 0.28) !important;
+  border-radius: 0;
+}
+
+[data-purpose="transcript-cue-active"]:has(.uat-ja) {
+  background: #fff4d8;
+  border-radius: 8px;
+  border-bottom-color: transparent !important;
+}
+
 [data-purpose="transcript-cue"] .uat-ja,
 [data-purpose="transcript-cue-active"] .uat-ja {
   display: block;
-  margin-top: 6px;
-  padding-top: 4px;
-  border-top: 1px solid rgba(159, 45, 34, 0.28);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #7a2119;
   font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
   font-size: 14px;
@@ -311,10 +332,4 @@
   line-height: 1.65;
   white-space: normal;
   pointer-events: none;
-}
-
-[data-purpose="transcript-cue-active"] .uat-ja {
-  background: #fff4d8;
-  border-radius: 6px;
-  padding: 4px 6px;
 }

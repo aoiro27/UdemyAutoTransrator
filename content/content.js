@@ -391,6 +391,33 @@ async function saveDraft() {
   }
 }
 
+async function copyTranscript() {
+  const texts = listCues().map(cueText).filter(Boolean);
+  if (!texts.length) {
+    setStatus("トランスクリプトを開いてからコピーしてください。", true);
+    return;
+  }
+  const body = texts.join("\n");
+  try {
+    await navigator.clipboard.writeText(body);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = body;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.append(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    if (!copied) {
+      setStatus("コピーできませんでした。", true);
+      return;
+    }
+  }
+  setStatus(`${texts.length}行のトランスクリプトをコピーしました。`);
+}
+
 function fillTemplate() {
   const cues = listCues();
   const texts = cues.map(cueText).filter(Boolean);
@@ -458,6 +485,7 @@ function ensureChrome() {
       h("div", { class: "uat-actions" },
         h("button", { type: "button", "data-action": "save", class: "is-primary" }, "登録する"),
         h("button", { type: "button", "data-action": "template" }, "ひな形を取り込む"),
+        h("button", { type: "button", "data-action": "copy" }, "トランスクリプトをコピー"),
         h("button", { type: "button", "data-action": "file" }, "JSONを開く"),
         h("button", { type: "button", "data-action": "delete", class: "is-quiet" }, "削除"),
       ),
@@ -485,6 +513,7 @@ function ensureChrome() {
   root.querySelector('[data-action="close"]').addEventListener("click", closePanel);
   root.querySelector('[data-action="save"]').addEventListener("click", () => void saveDraft());
   root.querySelector('[data-action="template"]').addEventListener("click", fillTemplate);
+  root.querySelector('[data-action="copy"]').addEventListener("click", () => void copyTranscript());
   root.querySelector('[data-action="delete"]').addEventListener("click", () => void deleteLecture());
   root.querySelector('[data-action="file"]').addEventListener("click", () => {
     document.getElementById("uat-file").click();
